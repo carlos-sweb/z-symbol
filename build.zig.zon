@@ -1,0 +1,14 @@
+.{
+    .name = .zsymbol,
+    .version = "0.1.0",
+    .minimum_zig_version = "0.16.0",
+    .fingerprint = 0x887ec741e8b8fffb,
+    .description = "ECMAScript-compatible Symbol implementation (unique identity tokens, global registry, well-known symbols) in Zig",
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src/",
+        "README.md",
+    },
+    .dependencies = .{},
+}
