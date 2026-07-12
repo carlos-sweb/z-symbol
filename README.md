@@ -7,7 +7,7 @@ ECMAScript-compatible **Symbol** implementation in Zig 0.16, part of the [z-*](h
 
 ## Design
 
-- **`ZSymbol`** — a unique, unforgeable identity token. Always heap-allocated via `create()`; identity is the pointer itself, so two symbols are never equal even with the same description. `description` is duplicated on creation, not borrowed.
+- **`ZSymbol`** — a unique, unforgeable identity token. `description` is duplicated on creation, not borrowed. Two construction paths: `create()` heap-allocates the `ZSymbol` itself and returns `*ZSymbol` (identity = that pointer) — pair with `destroy()`. `init()` returns a `ZSymbol` *value* with no allocation of its own, for callers that already have somewhere to put it (e.g. embedding it inside another allocation, like [z-value](https://github.com/carlos-sweb/z-value)'s refcounting box — going through `create()` there would allocate the struct twice) — pair with `deinit()`, which frees just the description, not `self`. `destroy()` is `deinit()` plus freeing `self`.
 - **`SymbolRegistry`** — `Symbol.for()`/`Symbol.keyFor()`. Deliberately explicit and caller-owned, not a hidden process-global: the embedder creates one registry per realm and passes it around, consistent with the rest of the ecosystem (no hidden mutable state anywhere).
 - **`WellKnownSymbols`** — `Symbol.iterator`, `Symbol.toPrimitive`, `Symbol.hasInstance`, etc. (12 total). Same explicit-ownership pattern: `init()` once per realm, share the instance.
 

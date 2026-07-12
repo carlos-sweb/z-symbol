@@ -11,18 +11,38 @@ pub const ZSymbol = struct {
     description: ?[]const u8,
     allocator: Allocator,
 
+    /// Builds a ZSymbol value (no heap allocation for the symbol itself —
+    /// only for the duplicated description, if any). For most uses,
+    /// create() below is what you want; init() exists for callers that
+    /// already have their own place to put the value (e.g. wrapping it in
+    /// another allocation, like a refcounting box), where going through
+    /// create() would allocate the ZSymbol struct twice.
+    pub fn init(allocator: Allocator, description: ?[]const u8) !ZSymbol {
+        const owned_description = if (description) |d| try allocator.dupe(u8, d) else null;
+        return .{ .description = owned_description, .allocator = allocator };
+    }
+
     /// Creates a new, always-unique symbol. `description` (if given) is
     /// duplicated; the caller retains ownership of the slice it passed in.
     pub fn create(allocator: Allocator, description: ?[]const u8) !*ZSymbol {
         const sym = try allocator.create(ZSymbol);
         errdefer allocator.destroy(sym);
-        const owned_description = if (description) |d| try allocator.dupe(u8, d) else null;
-        sym.* = .{ .description = owned_description, .allocator = allocator };
+        sym.* = try ZSymbol.init(allocator, description);
         return sym;
     }
 
-    pub fn destroy(self: *ZSymbol) void {
+    /// Frees only the description (if any) — does NOT free `self`. Use this
+    /// when this ZSymbol's own storage isn't owned by this call (e.g. it's
+    /// a stack value from init(), or embedded inside another allocation
+    /// like a refcounting box). destroy() below is deinit() plus freeing
+    /// self, for the common case where create() heap-allocated it.
+    pub fn deinit(self: *ZSymbol) void {
         if (self.description) |d| self.allocator.free(d);
+        self.description = null;
+    }
+
+    pub fn destroy(self: *ZSymbol) void {
+        self.deinit();
         self.allocator.destroy(self);
     }
 
@@ -77,4 +97,36 @@ test "toString formats with and without a description" {
     const s2 = try without_desc.toString(allocator);
     defer allocator.free(s2);
     try std.testing.expectEqualStrings("Symbol()", s2);
+}
+
+test "init() builds a value without heap-allocating the ZSymbol struct itself" {
+    const allocator = std.testing.allocator;
+    const sym = try ZSymbol.init(allocator, "x");
+    defer if (sym.description) |d| allocator.free(d);
+
+    try std.testing.expectEqualStrings("x", sym.description.?);
+}
+
+test "create() and init() produce equivalent field values" {
+    const allocator = std.testing.allocator;
+    const via_create = try ZSymbol.create(allocator, "y");
+    defer via_create.destroy();
+
+    const via_init = try ZSymbol.init(allocator, "y");
+    defer if (via_init.description) |d| allocator.free(d);
+
+    try std.testing.expectEqualStrings(via_create.description.?, via_init.description.?);
+}
+
+test "deinit() frees the description without freeing self (for embedded/stack values)" {
+    const allocator = std.testing.allocator;
+    var sym = try ZSymbol.init(allocator, "embedded");
+    sym.deinit(); // frees "embedded"; does NOT call allocator.destroy(&sym)
+    try std.testing.expect(sym.description == null);
+}
+
+test "destroy() is equivalent to deinit() + freeing self" {
+    const allocator = std.testing.allocator;
+    const sym = try ZSymbol.create(allocator, "heap");
+    sym.destroy(); // no leak under std.testing.allocator
 }
