@@ -26,10 +26,10 @@ pub const WellKnownSymbols = struct {
         errdefer for (created[0..count]) |sym| sym.destroy();
 
         const descriptions = [_][]const u8{
-            "Symbol.iterator",             "Symbol.asyncIterator",     "Symbol.hasInstance",
-            "Symbol.isConcatSpreadable",    "Symbol.species",           "Symbol.toPrimitive",
-            "Symbol.toStringTag",           "Symbol.unscopables",       "Symbol.match",
-            "Symbol.replace",               "Symbol.search",            "Symbol.split",
+            "Symbol.iterator",           "Symbol.asyncIterator", "Symbol.hasInstance",
+            "Symbol.isConcatSpreadable", "Symbol.species",       "Symbol.toPrimitive",
+            "Symbol.toStringTag",        "Symbol.unscopables",   "Symbol.match",
+            "Symbol.replace",            "Symbol.search",        "Symbol.split",
         };
         for (descriptions) |d| {
             created[count] = try ZSymbol.create(allocator, d);
@@ -74,9 +74,9 @@ test "well-known symbols are all distinct from each other" {
     defer wk.deinit();
 
     const all = [_]*ZSymbol{
-        wk.iterator,       wk.async_iterator, wk.has_instance, wk.is_concat_spreadable,
-        wk.species,        wk.to_primitive,   wk.to_string_tag, wk.unscopables,
-        wk.match,          wk.replace,        wk.search,        wk.split,
+        wk.iterator, wk.async_iterator, wk.has_instance,  wk.is_concat_spreadable,
+        wk.species,  wk.to_primitive,   wk.to_string_tag, wk.unscopables,
+        wk.match,    wk.replace,        wk.search,        wk.split,
     };
     for (all, 0..) |a, i| {
         for (all[i + 1 ..]) |b| {

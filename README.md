@@ -1,9 +1,23 @@
 # Z-Symbol
 
-[![Zig Version](https://img.shields.io/badge/zig-0.16-orange.svg)](https://ziglang.org/)
+[![Zig Version](https://img.shields.io/badge/zig-0.17-orange.svg)](https://ziglang.org/)
+[![API docs](https://img.shields.io/badge/docs-API-blue.svg)](https://carlos-sweb.github.io/z-symbol/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-ECMAScript-compatible **Symbol** implementation in Zig 0.16, part of the [z-*](https://github.com/carlos-sweb) micro-library ecosystem.
+ECMAScript-compatible **Symbol** implementation for **Zig 0.17.0 or newer**, part of the [z-*](https://github.com/carlos-sweb) micro-library ecosystem.
+
+## API documentation
+
+Browse the [automatically generated API reference](https://carlos-sweb.github.io/z-symbol/) for `ZSymbol`, `SymbolRegistry`, and `WellKnownSymbols`.
+
+Generate the documentation locally with Zig's documentation generator:
+
+```bash
+zig build docs
+python3 -m http.server 8000 --directory zig-out/docs
+```
+
+Open <http://localhost:8000/> to browse the API. GitHub Actions tests the library with Zig 0.17.0, generates the docs, and publishes them to GitHub Pages on each push to `master`. Pull requests also run the tests and build the docs.
 
 ## Design
 

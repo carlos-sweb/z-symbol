@@ -6,7 +6,8 @@ pub const WellKnownSymbols = @import("well_known.zig").WellKnownSymbols;
 
 /// ECMAScript Symbol: a unique, unforgeable primitive value. Two symbols are
 /// never equal even if created with the same description — identity is the
-/// pointer itself (ZSymbol is always heap-allocated via create()).
+/// pointer itself. Use create() for heap allocation or init() to embed a symbol
+/// in caller-owned storage; keep that storage at a stable address for identity.
 pub const ZSymbol = struct {
     description: ?[]const u8,
     allocator: Allocator,
